@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Adviser SF9 Section Upload Portal</title>
+  <!-- SheetJS (xlsx) for fast client-side SF9 Excel parsing -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <style>
+    :root {
+      --primary-navy: #0f3c5c;
+      --accent-blue: #1a73e8;
+      --hover-blue: #1557b0;
+      --bg-slate: #eef3f8;
+      --card-bg: #ffffff;
+      --text-dark: #202124;
+      --text-muted: #5f6368;
+      --pass-green: #28a745;
+      --fail-red: #dc3545;
+      --border-light: #e2e8f0;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', Roboto, -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-slate);
+      color: var(--text-dark);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .app-header {
+      background-color: var(--primary-navy);
+      color: white;
+      padding: 14px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .header-branding { display: flex; align-items: center; gap: 12px; }
+
+    .school-logo {
+      width: 48px;
+      height: 48px;
+      object-fit: contain;
+      background-color: #ffffff;
+      border-radius: 50%;
+      padding: 2px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+    }
+
+    .school-details { display: flex; flex-direction: column; }
+    .school-name { font-size: 16px; font-weight: 700; color: #ffffff; text-transform: uppercase; margin: 0; line-height: 1.2; }
+    .school-id { font-size: 11px; color: #cbd5e1; font-weight: 500; margin-top: 2px; }
+
+    .portal-badge {
+      font-size: 12px; font-weight: 600;
+      background: rgba(255, 255, 255, 0.15);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      padding: 5px 12px; border-radius: 20px;
+      text-transform: uppercase;
+    }
+
+    .container { max-width: 860px; margin: 24px auto; padding: 0 15px; }
+    .card {
+      background: var(--card-bg);
+      border-radius: 14px;
+      padding: 22px;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.05);
+      border: 1px solid var(--border-light);
+    }
+
+    .card-header {
+      margin-bottom: 14px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border-light);
+    }
+    .card-header h2 {
+      color: var(--primary-navy);
+      font-size: 20px;
+      margin-bottom: 4px;
+    }
+
+    label {
+      display: block;
+      text-align: left;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--primary-navy);
+      margin-top: 4px;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 11px 14px;
+      margin: 6px 0 12px 0;
+      border: 1px solid #ced4da;
+      border-radius: 8px;
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.2s;
+      background: #fff;
+    }
+    input:focus, select:focus { border-color: var(--accent-blue); }
+
+    .form-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .helper-text {
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 12px;
+      background-color: var(--accent-blue);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 8px;
+      transition: background 0.2s;
+    }
+    .btn-primary:hover { background-color: var(--hover-blue); }
+    .btn-primary:disabled { background-color: #a0aec0; cursor: not-allowed; }
+
+    .error { color: var(--fail-red); margin-top: 10px; font-size: 13px; }
+    .success-msg {
+      color: #155724;
+      background-color: #d4edda;
+      border: 1px solid #c3e6cb;
+      padding: 12px 14px;
+      border-radius: 8px;
+      margin-top: 14px;
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    .preview-box {
+      margin-top: 10px;
+      margin-bottom: 14px;
+      border: 1px solid var(--border-light);
+      border-radius: 10px;
+      padding: 12px;
+      background: #f8fafc;
+      max-height: 280px;
+      overflow: auto;
+    }
+    .preview-box table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    .preview-box th, .preview-box td {
+      padding: 7px 8px;
+      font-size: 12px;
+      text-align: left;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .preview-box th {
+      background: var(--accent-blue);
+      color: #fff;
+      font-size: 11px;
+      text-transform: uppercase;
+    }
+
+    @media (max-width: 600px) {
+      .app-header { flex-direction: column; text-align: center; padding: 12px 10px; }
+      .header-branding { flex-direction: column; gap: 6px; }
+      .school-logo { width: 42px; height: 42px; }
+      .school-name { font-size: 15px; }
+      .school-id { font-size: 10px; }
+      .container { padding: 0 10px; margin: 14px auto; }
+      .card { padding: 14px; border-radius: 10px; }
+      .form-grid-2 { grid-template-columns: 1fr; gap: 8px; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="app-header">
+    <div class="header-branding">
+      <img src="./school-logo.png" alt="Logo" class="school-logo" onerror="this.style.display='none';">
+      <div class="school-details">
+        <h1 class="school-name">IRAYA HIGH SCHOOL</h1>
+        <span class="school-id">School ID: 301234 | School Year: 2026-2027</span>
+      </div>
+    </div>
+
+    <div class="portal-badge">
+      Adviser SF9 Upload Portal
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="card">
+      <div class="card-header">
+        <h2>📤 SF9 Section Grade &amp; Entry Sync</h2>
+        <p class="helper-text">
+          Dedicated staff portal for advisers to upload a section's SF9 workbook (<code>.xlsx</code>), preview matched learner records, and sync updates directly to the master spreadsheet.
+        </p>
+      </div>
+
+      <div class="form-grid-2">
+        <div>
+          <label for="section-name-input">Target Section / Tab Name</label>
+          <input type="text" id="section-name-input" placeholder="e.g., Grade 7 - Narra (auto-detected if blank)">
+        </div>
+        <div>
+          <label for="adviser-name-input">Adviser / Uploaded By</label>
+          <input type="text" id="adviser-name-input" placeholder="e.g., Ms. Cruz">
+        </div>
+      </div>
+
+      <div class="form-grid-2">
+        <div>
+          <label for="sf9-file-input">Select SF9 Excel File (.xlsx)</label>
+          <input type="file" id="sf9-file-input" accept=".xlsx,.xls" onchange="handleSf9FileSelect(event)">
+        </div>
+        <div>
+          <label for="staff-passkey-input">Staff Passkey (if configured)</label>
+          <input type="password" id="staff-passkey-input" placeholder="Optional staff passkey">
+        </div>
+      </div>
+
+      <div id="sf9-sheet-selector-wrap" style="display: none;">
+        <label for="sf9-sheet-select">Workbook Sheet / Section Tab</label>
+        <select id="sf9-sheet-select" onchange="parseSelectedSf9Sheet()"></select>
+      </div>
+
+      <div id="sf9-preview-wrap" style="display: none;">
+        <p class="helper-text" id="sf9-preview-summary"></p>
+        <div class="preview-box">
+          <table>
+            <thead>
+              <tr>
+                <th>Student ID / LRN</th>
+                <th>Learner Name</th>
+                <th>T1 Sample</th>
+                <th>T2 Sample</th>
+                <th>T3 Sample</th>
+              </tr>
+            </thead>
+            <tbody id="sf9-preview-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <button type="button" class="btn-primary" id="sync-section-btn" onclick="syncSf9Section()" disabled>
+        ⚡ Sync Section Data Now
+      </button>
+
+      <p id="adviser-error-msg" class="error"></p>
+      <div id="adviser-success-msg" class="success-msg" style="display: none;"></div>
+    </div>
+  </div>
+
+  <script>
+    // Deployed Google Apps Script Web App URL
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxZfe8_HcxJi5AHVProoE3ZWliMgcGLbImurMAlCJ7Ci7eM3BlDvPoi2OX_s55SKMdVmg/exec";
+
+    let loadedWorkbook = null;
+    let loadedFileName = "";
+    let parsedLearners = [];
+
+    /**
+     * Reads the selected Excel file into memory and populates sheet options.
+     */
+    function handleSf9FileSelect(event) {
+      const file = event.target.files && event.target.files[0];
+      const errEl = document.getElementById("adviser-error-msg");
+      const okEl = document.getElementById("adviser-success-msg");
+      errEl.innerText = "";
+      okEl.style.display = "none";
+
+      if (!file) return;
+      loadedFileName = file.name;
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const data = new Uint8Array(e.target.result);
+          loadedWorkbook = XLSX.read(data, { type: "array" });
+
+          const sheetSelect = document.getElementById("sf9-sheet-select");
+          sheetSelect.innerHTML = "";
+          loadedWorkbook.SheetNames.forEach((name) => {
+            const opt = document.createElement("option");
+            opt.value = name;
+            opt.textContent = name;
+            sheetSelect.appendChild(opt);
+          });
+
+          document.getElementById("sf9-sheet-selector-wrap").style.display = "block";
+
+          const sectionInput = document.getElementById("section-name-input");
+          if (!sectionInput.value.trim()) {
+            sectionInput.value = loadedWorkbook.SheetNames[0];
+          }
+
+          parseSelectedSf9Sheet();
+        } catch (err) {
+          errEl.innerText = "Could not read Excel file: " + err.message;
+        }
+      };
+      reader.onerror = function() {
+        errEl.innerText = "Failed to read the selected file.";
+      };
+      reader.readAsArrayBuffer(file);
+    }
+
+    /**
+     * Normalizes numeric grade cells while keeping blank cells empty.
+     */
+    function cleanGradeCell(val) {
+      if (val === "" || val === null || val === undefined) return "";
+      const num = Number(val);
+      return isNaN(num) ? String(val).trim() : num;
+    }
+
+    /**
+     * Parses learner IDs, names, and Term 1-3 subject grades from the selected worksheet.
+     */
+    function parseSelectedSf9Sheet() {
+      const errEl = document.getElementById("adviser-error-msg");
+      const syncBtn = document.getElementById("sync-section-btn");
+      errEl.innerText = "";
+      parsedLearners = [];
+
+      if (!loadedWorkbook) return;
+      const sheetName = document.getElementById("sf9-sheet-select").value || loadedWorkbook.SheetNames[0];
+      const ws = loadedWorkbook.Sheets[sheetName];
+      const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: "" });
+
+      let headerRowIdx = 0;
+      for (let r = 0; r < Math.min(rows.length, 15); r++) {
+        const joined = rows[r].map(c => String(c).toLowerCase()).join(" ");
+        if (joined.includes("lrn") || joined.includes("student id") || joined.includes("learner") || joined.includes("name")) {
+          headerRowIdx = r;
+          break;
+        }
+      }
+
+      const headerRow = rows[headerRowIdx] || [];
+      let idCol = -1;
+      let nameCol = -1;
+
+      headerRow.forEach((cell, idx) => {
+        const h = String(cell).toLowerCase().trim();
+        if (idCol === -1 && (h.includes("lrn") || h.includes("student id") || h === "id")) idCol = idx;
+        if (nameCol === -1 && (h.includes("name") || h.includes("learner"))) nameCol = idx;
+      });
+
+      if (idCol === -1) idCol = 2;
+      if (nameCol === -1) nameCol = 3;
+
+      for (let r = headerRowIdx + 1; r < rows.length; r++) {
+        const row = rows[r];
+        const studentId = String(row[idCol] !== undefined ? row[idCol] : "").trim();
+        const name = String(row[nameCol] !== undefined ? row[nameCol] : "").trim();
+
+        if (!studentId && !name) continue;
+        if (/^(average|general average|total|prepared by|certified)/i.test(name)) continue;
+
+        const term1 = [];
+        const term2 = [];
+        const term3 = [];
+
+        for (let subIdx = 0; subIdx < 10; subIdx++) {
+          const t1Col = 4 + subIdx;
+          const t2Col = 14 + subIdx;
+          const t3Col = 24 + subIdx;
+          term1.push(cleanGradeCell(row[t1Col]));
+          term2.push(cleanGradeCell(row[t2Col]));
+          term3.push(cleanGradeCell(row[t3Col]));
+        }
+
+        parsedLearners.push({
+          studentId: studentId || ("LRN-" + (r + 1)),
+          name: name || "Unnamed Learner",
+          term1,
+          term2,
+          term3
+        });
+      }
+
+      const previewWrap = document.getElementById("sf9-preview-wrap");
+      const summaryEl = document.getElementById("sf9-preview-summary");
+      const tbody = document.getElementById("sf9-preview-tbody");
+      tbody.innerHTML = "";
+
+      if (parsedLearners.length === 0) {
+        previewWrap.style.display = "none";
+        syncBtn.disabled = true;
+        errEl.innerText = "No learner rows detected in the selected sheet. Check that Student ID/LRN and Name columns are populated.";
+        return;
+      }
+
+      summaryEl.innerText = `Detected ${parsedLearners.length} learner record(s) in sheet "${sheetName}". Showing up to 8 preview rows:`;
+      parsedLearners.slice(0, 8).forEach((l) => {
+        const firstNonBlank = (arr) => {
+          const found = arr.find(v => v !== "");
+          return found !== undefined ? found : "-";
+        };
+        tbody.innerHTML += `
+          <tr>
+            <td>${escapeHtml(l.studentId)}</td>
+            <td>${escapeHtml(l.name)}</td>
+            <td>${escapeHtml(String(firstNonBlank(l.term1)))}</td>
+            <td>${escapeHtml(String(firstNonBlank(l.term2)))}</td>
+            <td>${escapeHtml(String(firstNonBlank(l.term3)))}</td>
+          </tr>
+        `;
+      });
+
+      previewWrap.style.display = "block";
+      syncBtn.disabled = false;
+    }
+
+    /**
+     * Sends parsed learner records to Google Apps Script to sync into the target section sheet.
+     */
+    function syncSf9Section() {
+      const errEl = document.getElementById("adviser-error-msg");
+      const okEl = document.getElementById("adviser-success-msg");
+      const syncBtn = document.getElementById("sync-section-btn");
+      const sectionName = document.getElementById("section-name-input").value.trim() ||
+                          (document.getElementById("sf9-sheet-select").value || "Section Sync");
+      const uploadedBy = document.getElementById("adviser-name-input").value.trim() || "Section Adviser";
+      const passkey = document.getElementById("staff-passkey-input").value.trim();
+
+      errEl.innerText = "";
+      okEl.style.display = "none";
+
+      if (!parsedLearners.length) {
+        errEl.innerText = "Please select a valid SF9 Excel file first.";
+        return;
+      }
+
+      syncBtn.disabled = true;
+      syncBtn.innerText = "⚡ Syncing Section...";
+
+      fetch(SCRIPT_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({
+          action: "syncSection",
+          sectionName: sectionName,
+          fileName: loadedFileName,
+          uploadedBy: uploadedBy,
+          passkey: passkey,
+          learners: parsedLearners
+        })
+      })
+      .then(res => res.json())
+      .then(data => {
+        if (data.success) {
+          okEl.innerHTML = `
+            <strong>Sync Complete!</strong> Section: <b>${escapeHtml(data.sectionName || sectionName)}</b><br>
+            Updated learners: <b>${escapeHtml(String(data.updatedCount ?? 0))}</b> | New learners added: <b>${escapeHtml(String(data.addedCount ?? 0))}</b>
+          `;
+          okEl.style.display = "block";
+        } else {
+          errEl.innerText = data.message || "Section sync failed.";
+        }
+      })
+      .catch(() => {
+        errEl.innerText = "Network error while syncing section data to Google Sheets.";
+      })
+      .finally(() => {
+        syncBtn.disabled = false;
+        syncBtn.innerText = "⚡ Sync Section Data Now";
+      });
+    }
+
+    /**
+     * Escapes text before inserting into HTML strings to prevent XSS.
+     */
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+  </script>
+</body>
+</html>
