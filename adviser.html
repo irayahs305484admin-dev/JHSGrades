@@ -178,7 +178,7 @@
             </div>
             <button id="sync-btn" onclick="syncToGoogleSheets()"
                     class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shadow transition cursor-pointer">
-              🔄 Sync Learners (INPUT DATA)
+              🔄 SYNC DATA
             </button>
           </div>
 
@@ -344,6 +344,7 @@
       })
       .finally(() => {
         btn.disabled = false;
+        btn.textContent = "🔄 SYNC DATA";
       });
     }
 
