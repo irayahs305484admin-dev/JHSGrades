@@ -50,7 +50,7 @@
           📋
         </div>
         <h2 id="auth-title" class="text-xl font-bold text-[#0f3c5c]">Adviser Sign In</h2>
-        <p id="auth-subtitle" class="text-xs text-slate-500 mt-1">Upload SF9 Excel files & sync student grades to Google Sheets</p>
+        <p id="auth-subtitle" class="text-xs text-slate-500 mt-1">Upload SF9 Excel files &amp; sync student grades to Google Sheets</p>
       </div>
 
       <div class="grid grid-cols-2 gap-1 p-1 bg-slate-100 rounded-xl mb-5 text-xs font-semibold">
@@ -184,21 +184,21 @@
 
           <div class="px-5 py-3 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center gap-2">
             <span class="text-xs font-bold text-slate-500 uppercase mr-1">Sync Grades &amp; Attendance:</span>
-            <button id="btn-sync-t1" onclick="syncTermSummary('Term 1 Summary', 1)"
+            <button id="btn-sync-t1" onclick="syncTermSummary('TERM 1 SUMMARY', 1)"
                     class="px-3.5 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-sm transition cursor-pointer">
-              📘 Term 1 Summary
+              📘 TERM 1 SUMMARY
             </button>
-            <button id="btn-sync-t2" onclick="syncTermSummary('Term 2 Summary', 2)"
+            <button id="btn-sync-t2" onclick="syncTermSummary('TERM 2 SUMMARY', 2)"
                     class="px-3.5 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shadow-sm transition cursor-pointer">
-              📗 Term 2 Summary
+              📗 TERM 2 SUMMARY
             </button>
-            <button id="btn-sync-t3" onclick="syncTermSummary('Term 3 Summary', 3)"
+            <button id="btn-sync-t3" onclick="syncTermSummary('TERM 3 SUMMARY', 3)"
                     class="px-3.5 py-2 rounded-lg bg-purple-600 hover:bg-purple-700 text-white text-xs font-semibold shadow-sm transition cursor-pointer">
-              📙 Term 3 Summary
+              📙 TERM 3 SUMMARY
             </button>
             <button id="btn-sync-att" onclick="syncAttendanceSummary()"
                     class="px-3.5 py-2 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold shadow-sm transition cursor-pointer">
-              📅 Attendance Record Summary
+              📅 ATTENDANCE RECORD SUMMARY
             </button>
           </div>
 
@@ -497,7 +497,7 @@
       }
 
       const foundName = currentWorkbook.SheetNames.find(
-        n => n.trim().toLowerCase() === sheetName.toLowerCase()
+        n => n.trim().toUpperCase() === sheetName.trim().toUpperCase()
       );
       if (!foundName) {
         showToast(`Sheet "${sheetName}" not found in the uploaded Excel file.`, "error");
@@ -508,7 +508,6 @@
       const cols = ["K", "L", "M", "N", "O", "P", "Q", "R", "S", "T"];
       const termRecords = [];
 
-      // Read learner name across merged/adjacent columns C:E
       const readNameCE = (rowNum) => {
         return ["C", "D", "E"]
           .map(c => cellVal(sheet, c + rowNum))
@@ -534,7 +533,6 @@
             termRecords.push({
               row: r,
               sex: sex,
-              // Use the exact INPUT DATA Learner ID & Name as the primary match key
               id: inputLearner ? inputLearner.studentId : cellVal(sheet, "B" + r),
               name: inputLearner ? inputLearner.name : sheetNameHint,
               grades: grades
@@ -572,10 +570,16 @@
       .then(res => res.json())
       .then(data => {
         if (data.success) {
-          const msg = `${foundName} synced to "${data.sheet}": ${data.updated} learner(s) updated.`;
-          resultEl.className = "text-sm font-semibold text-emerald-700 text-center";
-          resultEl.textContent = "✅ " + msg;
-          showToast(msg, "success");
+          const extra = (data.sheetRows !== undefined)
+            ? ` (Sent ${data.received} from Excel, ${data.sheetRows} learner(s) in sheet)`
+            : "";
+          const msg = `${foundName} synced to "${data.sheet}": ${data.updated} learner(s) updated.${extra}`;
+          resultEl.className = data.updated > 0
+            ? "text-sm font-semibold text-emerald-700 text-center"
+            : "text-sm font-semibold text-amber-700 text-center";
+          resultEl.textContent = (data.updated > 0 ? "✅ " : "⚠️ ") + msg;
+          showToast(msg, data.updated > 0 ? "success" : "info");
+          loadSheetRecords("grades");
         } else {
           resultEl.className = "text-sm font-semibold text-red-600 text-center";
           resultEl.textContent = "❌ " + (data.message || "Term sync failed.");
@@ -606,10 +610,10 @@
       }
 
       const foundName = currentWorkbook.SheetNames.find(
-        n => n.trim().toLowerCase() === "attendance record summary"
+        n => n.trim().toUpperCase() === "ATTENDANCE RECORD SUMMARY"
       );
       if (!foundName) {
-        showToast('Sheet "Attendance Record Summary" not found in the uploaded Excel file.', "error");
+        showToast('Sheet "ATTENDANCE RECORD SUMMARY" not found in the uploaded Excel file.', "error");
         return;
       }
 
@@ -617,7 +621,6 @@
       const rawRows = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: "" });
       const rows = [];
 
-      // Include header row (row 13 if available) or a default header
       const headerRow = rawRows[12] && rawRows[12].some(c => String(c).trim() !== "")
         ? rawRows[12]
         : ["Sex", "Learner Name", "Attendance Data..."];
