@@ -264,9 +264,10 @@
     let currentRecordView = "grades";
     const DEFAULT_HEADERS = [
       "Username", "Password", "Student ID", "Name",
-      "T1_Filipino", "T1_English", "T1_Mathematics", "T1_Science", "T1_AP", "T1_EsP", "T1_TLE", "T1_MAPEH", "T1_Subj9", "T1_Subj10",
-      "T2_Filipino", "T2_English", "T2_Mathematics", "T2_Science", "T2_AP", "T2_EsP", "T2_TLE", "T2_MAPEH", "T2_Subj9", "T2_Subj10",
-      "T3_Filipino", "T3_English", "T3_Mathematics", "T3_Science", "T3_AP", "T3_EsP", "T3_TLE", "T3_MAPEH", "T3_Subj9", "T3_Subj10"
+      "T1_Filipino", "T1_English", "T1_Mathematics", "T1_Science", "T1_AP", "T1_EsP", "T1_TLE", "T1_Music & Arts", "T1_PE & Health", "T1_MAPEH",
+      "T2_Filipino", "T2_English", "T2_Mathematics", "T2_Science", "T2_AP", "T2_EsP", "T2_TLE", "T2_Music & Arts", "T2_PE & Health", "T2_MAPEH",
+      "T3_Filipino", "T3_English", "T3_Mathematics", "T3_Science", "T3_AP", "T3_EsP", "T3_TLE", "T3_Music & Arts", "T3_PE & Health", "T3_MAPEH",
+      "T1_Final", "T2_Final", "T3_Final"
     ];
 
     function showToast(msg, type = "info") {
@@ -524,17 +525,21 @@
           const idx = r - startRow;
           const inputLearner = sexLearners[idx];
           const sheetNameHint = readNameCE(r);
+          // K..Q (7 subjects), R (Music & Arts), S (PE & Health), T (MAPEH Grade)
           const grades = cols.map(c => {
             const v = cellVal(sheet, c + r);
             return v !== "" && !isNaN(v) ? Number(v) : "";
           });
-          // Compute Term Final Grade from the 10 subject grades (or use numeric average)
+          // Average Term Grade directly from Column U (fallback to average if blank)
+          const colUVal = cellVal(sheet, "U" + r);
           const numericGrades = grades.filter(g => g !== "" && !isNaN(g));
-          const termFinal = numericGrades.length
-            ? Number((numericGrades.reduce((a, b) => a + b, 0) / numericGrades.length).toFixed(2))
-            : "";
+          const termFinal = (colUVal !== "" && !isNaN(colUVal))
+            ? Number(colUVal)
+            : (numericGrades.length
+                ? Number((numericGrades.reduce((a, b) => a + b, 0) / numericGrades.length).toFixed(2))
+                : "");
 
-          const hasGrade = grades.some(g => g !== "");
+          const hasGrade = grades.some(g => g !== "") || termFinal !== "";
           if (hasGrade && (inputLearner || sheetNameHint)) {
             termRecords.push({
               row: r,
@@ -553,7 +558,7 @@
       extractRange(66, 115, "Female");
 
       if (!termRecords.length) {
-        showToast(`No grade data found in C15:E64 / C66:E115 and K:T of "${foundName}".`, "error");
+        showToast(`No grade data found in C15:E64 / C66:E115 and K:U of "${foundName}".`, "error");
         return;
       }
 
