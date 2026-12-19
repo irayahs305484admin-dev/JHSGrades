@@ -243,25 +243,25 @@
           <h4 style="color: var(--primary-navy); font-size: 13px; text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 10px; text-align: center;">
             SF9 Report on Attendance
           </h4>
-          <table>
-            <thead>
-              <tr>
-                <th>Month / Record</th>
-                <th>M1</th>
-                <th>M2</th>
-                <th>M3</th>
-                <th>M4</th>
-                <th>Total</th>
-              </tr>
-            </thead>
-            <tbody id="attendance-body">
-              <tr>
-                <td colspan="6" style="color: var(--text-muted); font-style: italic; padding: 12px;">
-                  No attendance record synced yet.
-                </td>
-              </tr>
-            </tbody>
-          </table>
+          <div style="overflow-x: auto;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Learner</th>
+                  <th>Present</th>
+                  <th>Absent</th>
+                  <th>SY Days</th>
+                </tr>
+              </thead>
+              <tbody id="attendance-body">
+                <tr>
+                  <td colspan="4" style="color: var(--text-muted); font-style: italic; padding: 12px;">
+                    No attendance record synced yet.
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
         </div>
       </div>
     </div>
@@ -386,22 +386,22 @@
 
       const attBody = document.getElementById('attendance-body');
       if (Array.isArray(student.attendance) && student.attendance.length > 0) {
-        const vals = student.attendance.slice(1, 6);
-        while (vals.length < 5) vals.push('-');
+        const nameVal = student.attendance[1] || student.name || '-';
+        const totalPresent = student.attendance[13] || '-';
+        const totalAbsent = student.attendance[14] || '-';
+        const syDays = student.attendance[15] || '-';
         attBody.innerHTML = `
           <tr>
-            <td>${student.attendance[0] || 'Attendance'}</td>
-            <td>${vals[0] || '-'}</td>
-            <td>${vals[1] || '-'}</td>
-            <td>${vals[2] || '-'}</td>
-            <td>${vals[3] || '-'}</td>
-            <td><strong>${vals[4] || '-'}</strong></td>
+            <td>${nameVal}</td>
+            <td><strong>${totalPresent}</strong></td>
+            <td>${totalAbsent}</td>
+            <td>${syDays}</td>
           </tr>
         `;
       } else {
         attBody.innerHTML = `
           <tr>
-            <td colspan="6" style="color: var(--text-muted); font-style: italic; padding: 12px;">
+            <td colspan="4" style="color: var(--text-muted); font-style: italic; padding: 12px;">
               No attendance record synced yet.
             </td>
           </tr>
