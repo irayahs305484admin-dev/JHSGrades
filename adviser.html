@@ -519,17 +519,26 @@
       };
 
       const extractRange = (startRow, endRow, sex) => {
+        const sexLearners = extractedRows.filter(s => s.sex === sex);
         for (let r = startRow; r <= endRow; r++) {
-          const nameHint = readNameCE(r);
-          const idHint = cellVal(sheet, "B" + r);
+          const idx = r - startRow;
+          const inputLearner = sexLearners[idx];
+          const sheetNameHint = readNameCE(r);
           const grades = cols.map(c => {
             const v = cellVal(sheet, c + r);
             return v !== "" && !isNaN(v) ? Number(v) : "";
           });
 
           const hasGrade = grades.some(g => g !== "");
-          if (hasGrade && nameHint) {
-            termRecords.push({ row: r, sex: sex, id: idHint, name: nameHint, grades: grades });
+          if (hasGrade && (inputLearner || sheetNameHint)) {
+            termRecords.push({
+              row: r,
+              sex: sex,
+              // Use the exact INPUT DATA Learner ID & Name as the primary match key
+              id: inputLearner ? inputLearner.studentId : cellVal(sheet, "B" + r),
+              name: inputLearner ? inputLearner.name : sheetNameHint,
+              grades: grades
+            });
           }
         }
       };
