@@ -508,22 +508,38 @@
       const cols = ["K", "L", "M", "N", "O", "P", "Q", "R", "S", "T"];
       const termRecords = [];
 
-      for (let r = 12; r <= 115; r++) {
-        const idHint = cellVal(sheet, "B" + r) || cellVal(sheet, "C" + r);
-        const nameHint = cellVal(sheet, "D" + r) || cellVal(sheet, "C" + r) || cellVal(sheet, "B" + r);
-        const grades = cols.map(c => {
-          const v = cellVal(sheet, c + r);
-          return v !== "" && !isNaN(v) ? Number(v) : "";
-        });
+      // Read learner name across merged/adjacent columns C:E
+      const readNameCE = (rowNum) => {
+        return ["C", "D", "E"]
+          .map(c => cellVal(sheet, c + rowNum))
+          .filter(Boolean)
+          .join(" ")
+          .replace(/\s+/g, " ")
+          .trim();
+      };
 
-        const hasGrade = grades.some(g => g !== "");
-        if (hasGrade && (idHint || nameHint)) {
-          termRecords.push({ row: r, id: idHint, name: nameHint, grades: grades });
+      const extractRange = (startRow, endRow, sex) => {
+        for (let r = startRow; r <= endRow; r++) {
+          const nameHint = readNameCE(r);
+          const idHint = cellVal(sheet, "B" + r);
+          const grades = cols.map(c => {
+            const v = cellVal(sheet, c + r);
+            return v !== "" && !isNaN(v) ? Number(v) : "";
+          });
+
+          const hasGrade = grades.some(g => g !== "");
+          if (hasGrade && nameHint) {
+            termRecords.push({ row: r, sex: sex, id: idHint, name: nameHint, grades: grades });
+          }
         }
-      }
+      };
+
+      // Male: C15:E64, Female: C66:E115
+      extractRange(15, 64, "Male");
+      extractRange(66, 115, "Female");
 
       if (!termRecords.length) {
-        showToast(`No grade data found in K12:T115 of "${foundName}".`, "error");
+        showToast(`No grade data found in C15:E64 / C66:E115 and K:T of "${foundName}".`, "error");
         return;
       }
 
@@ -590,10 +606,35 @@
 
       const sheet = currentWorkbook.Sheets[foundName];
       const rawRows = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: "" });
-      const rows = rawRows.filter(r => r.some(cell => String(cell).trim() !== ""));
+      const rows = [];
 
-      if (!rows.length) {
-        showToast("No attendance rows found in Attendance Record Summary.", "error");
+      // Include header row (row 13 if available) or a default header
+      const headerRow = rawRows[12] && rawRows[12].some(c => String(c).trim() !== "")
+        ? rawRows[12]
+        : ["Sex", "Learner Name", "Attendance Data..."];
+      rows.push(["Sex", "Learner Name", ...headerRow.slice(5)]);
+
+      // Male: C14:E63 (0-based indices 13..62), Female: C65:E114 (indices 64..113)
+      const collectAttendanceRows = (startRow, endRow, sex) => {
+        for (let r = startRow; r <= endRow; r++) {
+          const rowArr = rawRows[r - 1] || [];
+          const name = [rowArr[2], rowArr[3], rowArr[4]]
+            .map(v => String(v ?? "").trim())
+            .filter(Boolean)
+            .join(" ")
+            .replace(/\s+/g, " ")
+            .trim();
+          if (name) {
+            rows.push([sex, name, ...rowArr.slice(5)]);
+          }
+        }
+      };
+
+      collectAttendanceRows(14, 63, "Male");
+      collectAttendanceRows(65, 114, "Female");
+
+      if (rows.length <= 1) {
+        showToast("No learner attendance rows found in C14:E63 or C65:E114.", "error");
         return;
       }
 
