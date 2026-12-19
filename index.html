@@ -244,18 +244,16 @@
             SF9 Report on Attendance
           </h4>
           <div style="overflow-x: auto;">
-            <table>
-              <thead>
+            <table id="attendance-table" style="table-layout: auto; min-width: 520px;">
+              <thead id="attendance-head">
                 <tr>
-                  <th>Learner</th>
-                  <th>Present</th>
-                  <th>Absent</th>
-                  <th>SY Days</th>
+                  <th>Month</th>
+                  <th>Days Present</th>
                 </tr>
               </thead>
               <tbody id="attendance-body">
                 <tr>
-                  <td colspan="4" style="color: var(--text-muted); font-style: italic; padding: 12px;">
+                  <td colspan="2" style="color: var(--text-muted); font-style: italic; padding: 12px;">
                     No attendance record synced yet.
                   </td>
                 </tr>
@@ -384,24 +382,23 @@
       else if (student.overallStatus === "FAILED") statusPillEl.innerHTML = `<span class="badge badge-fail" style="font-size:12px; padding:5px 14px;">STATUS: FAILED</span>`;
       else statusPillEl.innerHTML = ``;
 
+      const attHead = document.getElementById('attendance-head');
       const attBody = document.getElementById('attendance-body');
-      if (Array.isArray(student.attendance) && student.attendance.length > 0) {
-        const nameVal = student.attendance[1] || student.name || '-';
-        const totalPresent = student.attendance[13] || '-';
-        const totalAbsent = student.attendance[14] || '-';
-        const syDays = student.attendance[15] || '-';
-        attBody.innerHTML = `
-          <tr>
-            <td>${nameVal}</td>
-            <td><strong>${totalPresent}</strong></td>
-            <td>${totalAbsent}</td>
-            <td>${syDays}</td>
-          </tr>
-        `;
+      const months = Array.isArray(student.attendanceMonths) ? student.attendanceMonths : [];
+      const monthlyValues = Array.isArray(student.attendance) ? student.attendance : [];
+
+      if (months.length > 0 && monthlyValues.length > 0) {
+        attHead.innerHTML = `<tr>` +
+          months.map(m => `<th style="text-align:center;">${m || '-'}</th>`).join('') +
+          `</tr>`;
+        attBody.innerHTML = `<tr>` +
+          months.map((_, i) => `<td style="text-align:center;"><strong>${monthlyValues[i] !== undefined && monthlyValues[i] !== '' ? monthlyValues[i] : '-'}</strong></td>`).join('') +
+          `</tr>`;
       } else {
+        attHead.innerHTML = `<tr><th>Month</th><th>Days Present</th></tr>`;
         attBody.innerHTML = `
           <tr>
-            <td colspan="4" style="color: var(--text-muted); font-style: italic; padding: 12px;">
+            <td colspan="2" style="color: var(--text-muted); font-style: italic; padding: 12px;">
               No attendance record synced yet.
             </td>
           </tr>
