@@ -528,6 +528,11 @@
             const v = cellVal(sheet, c + r);
             return v !== "" && !isNaN(v) ? Number(v) : "";
           });
+          // Compute Term Final Grade from the 10 subject grades (or use numeric average)
+          const numericGrades = grades.filter(g => g !== "" && !isNaN(g));
+          const termFinal = numericGrades.length
+            ? Number((numericGrades.reduce((a, b) => a + b, 0) / numericGrades.length).toFixed(2))
+            : "";
 
           const hasGrade = grades.some(g => g !== "");
           if (hasGrade && (inputLearner || sheetNameHint)) {
@@ -536,7 +541,8 @@
               sex: sex,
               id: inputLearner ? inputLearner.studentId : cellVal(sheet, "B" + r),
               name: inputLearner ? inputLearner.name : sheetNameHint,
-              grades: grades
+              grades: grades,
+              termFinal: termFinal
             });
           }
         }
@@ -622,10 +628,26 @@
       const rawRows = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: "" });
       const rows = [];
 
-      const headerRow = rawRows[12] && rawRows[12].some(c => String(c).trim() !== "")
-        ? rawRows[12]
-        : ["Sex", "Learner Name", "Attendance Data..."];
-      rows.push(["Sex", "Learner Name", ...headerRow.slice(5)]);
+      // Month headers from F12:P12 (row 12 -> 0-based index 11, cols F..P -> indices 5..15)
+      const monthHeaders = [];
+      for (let c = 5; c <= 15; c++) {
+        monthHeaders.push(String((rawRows[11] && rawRows[11][c]) ?? "").trim() || ("M" + (c - 4)));
+      }
+      rows.push(["Sex", "Learner Name", ...monthHeaders, "Total Present", "Total Absent", "SY School Days"]);
+
+      // School Days per month from F116:P117 (prefer row 117, fallback to row 116)
+      const schoolDaysPerMonth = [];
+      for (let c = 5; c <= 15; c++) {
+        const v117 = rawRows[116] ? String(rawRows[116][c] ?? "").trim() : "";
+        const v116 = rawRows[115] ? String(rawRows[115][c] ?? "").trim() : "";
+        schoolDaysPerMonth.push(v117 !== "" ? v117 : (v116 !== "" ? v116 : ""));
+      }
+      // Total school days for the school year from E117 (row 117 -> index 116, col E -> index 4)
+      const syTotalDays = rawRows[116] && rawRows[116][4] !== undefined && rawRows[116][4] !== ""
+        ? rawRows[116][4]
+        : (schoolDaysPerMonth.reduce((sum, v) => sum + (Number(v) || 0), 0) || "");
+
+      const parseNum = (v) => (v !== "" && v !== null && v !== undefined && !isNaN(v)) ? Number(v) : 0;
 
       // Male: C14:E63 (0-based indices 13..62), Female: C65:E114 (indices 64..113)
       const collectAttendanceRows = (startRow, endRow, sex) => {
@@ -638,7 +660,16 @@
             .replace(/\s+/g, " ")
             .trim();
           if (name) {
-            rows.push([sex, name, ...rowArr.slice(5)]);
+            const monthlyVals = [];
+            let totalPresent = 0;
+            for (let c = 5; c <= 15; c++) {
+              const val = rowArr[c] !== undefined ? rowArr[c] : "";
+              monthlyVals.push(val);
+              totalPresent += parseNum(val);
+            }
+            const syDaysNum = Number(syTotalDays) || 0;
+            const totalAbsent = syDaysNum > 0 ? Math.max(0, syDaysNum - totalPresent) : "";
+            rows.push([sex, name, ...monthlyVals, totalPresent, totalAbsent, syTotalDays]);
           }
         }
       };
@@ -646,7 +677,10 @@
       collectAttendanceRows(14, 63, "Male");
       collectAttendanceRows(65, 114, "Female");
 
-      if (rows.length <= 1) {
+      // Append School Days Summary row (F116:P117 & E117)
+      rows.push(["SUMMARY", "School Days (F116:P117)", ...schoolDaysPerMonth, "", "", syTotalDays]);
+
+      if (rows.length <= 2) {
         showToast("No learner attendance rows found in C14:E63 or C65:E114.", "error");
         return;
       }
