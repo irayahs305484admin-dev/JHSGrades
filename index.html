@@ -18,12 +18,12 @@
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: 'Segoe UI', Roboto, -apple-system, BlinkMacSystemFont, sans-serif;
-      background-color: var(--bg-slate);
-      color: var(--text-dark);
+    body { 
+      font-family: 'Segoe UI', Roboto, -apple-system, BlinkMacSystemFont, sans-serif; 
+      background-color: var(--bg-slate); 
+      color: var(--text-dark); 
       min-height: 100vh;
-      overflow-x: hidden; /* Prevents global horizontal scrolling */
+      overflow-x: hidden;
     }
 
     .app-header {
@@ -102,52 +102,26 @@
     .profile-info p { margin-bottom: 6px; color: var(--text-dark); }
 
     .table-card { padding: 12px; width: 100%; overflow: hidden; }
-
-    /* Strict Table Layout for Mobile Fitting */
-    table {
-      width: 100%;
-      border-collapse: separate;
-      border-spacing: 0;
-      table-layout: fixed;
-    }
-
+    table { width: 100%; border-collapse: separate; border-spacing: 0; table-layout: fixed; }
     th {
       background-color: var(--accent-blue); color: white; font-weight: 600;
       padding: 10px 2px; text-align: center; font-size: 12px; text-transform: uppercase;
       word-wrap: break-word;
     }
-
-    /* Responsive Column Widths */
     th:nth-child(1), td:nth-child(1) { width: 30%; text-align: left; padding-left: 6px; }
     th:nth-child(2), td:nth-child(2) { width: 12%; }
     th:nth-child(3), td:nth-child(3) { width: 12%; }
     th:nth-child(4), td:nth-child(4) { width: 12%; }
     th:nth-child(5), td:nth-child(5) { width: 17%; }
     th:nth-child(6), td:nth-child(6) { width: 17%; }
-
     th:first-child { border-top-left-radius: 8px; }
     th:last-child { border-top-right-radius: 8px; }
 
-    td {
-      padding: 9px 2px;
-      border-bottom: 1px solid #edf2f7;
-      text-align: center;
-      font-size: 12px;
-      word-wrap: break-word;
-    }
+    td { padding: 9px 2px; border-bottom: 1px solid #edf2f7; text-align: center; font-size: 12px; word-wrap: break-word; }
     td:first-child { font-weight: 600; color: #2d3748; line-height: 1.2; }
-
     .highlight-row { background-color: #f7fafc; font-weight: 700; color: var(--primary-navy); }
 
-    .badge {
-      display: inline-block;
-      padding: 3px 6px;
-      border-radius: 12px;
-      font-size: 10px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: -0.3px;
-    }
+    .badge { display: inline-block; padding: 3px 6px; border-radius: 12px; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: -0.3px; }
     .badge-pass { background-color: #d4edda; color: var(--pass-green); }
     .badge-fail { background-color: #f8d7da; color: var(--fail-red); }
 
@@ -163,61 +137,28 @@
       cursor: pointer; transition: all 0.2s; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 14px;
     }
     .btn-outline:hover { background-color: #e8f0fe; }
-
-    .sync-timestamp {
-      font-size: 11px; color: var(--text-muted); text-align: center; margin-top: 2px;
-    }
-
-    .status-banner {
-      margin-top: 10px;
-      padding: 8px 10px;
-      border-radius: 8px;
-      font-size: 12px;
-      display: none;
-    }
-    .status-banner.info {
-      display: block;
-      background-color: #e8f0fe;
-      color: var(--primary-navy);
-      border: 1px solid #c2d7fa;
-    }
-    .status-banner.error {
-      display: block;
-      background-color: #f8d7da;
-      color: var(--fail-red);
-      border: 1px solid #f5c2c7;
-    }
+    .sync-timestamp { font-size: 11px; color: var(--text-muted); text-align: center; margin-top: 2px; }
+    .sync-status { font-size: 11px; color: var(--fail-red); text-align: center; min-height: 14px; }
 
     .desktop-label { display: inline; }
     .mobile-label { display: none; }
 
-    /* Mobile Specific Tweaks */
     @media (max-width: 600px) {
       .app-header { flex-direction: column; text-align: center; padding: 12px 10px; }
       .header-branding { flex-direction: column; gap: 6px; }
       .school-logo { width: 42px; height: 42px; }
       .school-name { font-size: 15px; }
       .school-id { font-size: 10px; }
-
       .container { padding: 0 8px; margin: 12px auto; }
       .dashboard-grid, .bottom-row { grid-template-columns: 1fr; gap: 12px; }
       .bottom-row { grid-column: span 1; }
       .card { padding: 12px 8px; border-radius: 10px; }
-
       .desktop-label { display: none; }
       .mobile-label { display: inline; }
-
       th { font-size: 10px; padding: 8px 1px; }
       td { font-size: 11px; padding: 8px 1px; }
-
       .badge { font-size: 8px; padding: 2px 4px; }
       .avg-score { font-size: 32px; }
-    }
-
-    @media print {
-      .actions-card, #sync-status-banner { display: none !important; }
-      body { background: #ffffff; }
-      .card { box-shadow: none; border: 1px solid #d0d7de; }
     }
   </style>
 </head>
@@ -231,26 +172,20 @@
         <span class="school-id">School ID: 301234 | School Year: 2026-2027</span>
       </div>
     </div>
-
-    <div class="portal-badge">
-      Learner Grade Access Portal
-    </div>
+    <div class="portal-badge">Learner Grade Access Portal</div>
   </header>
 
   <div class="container">
-    <!-- Learner Login View -->
     <div id="login-view" class="login-container">
       <h2>Sign In to Portal</h2>
-      <input type="text" id="username" placeholder="Username" autocomplete="username" required>
-      <input type="password" id="password" placeholder="Password" autocomplete="current-password" required>
-      <button type="button" class="btn-primary" id="login-btn" onclick="login()">Access Grades</button>
+      <input type="text" id="username" placeholder="Username (First Name)" required>
+      <input type="password" id="password" placeholder="Password (LRN)" required>
+      <button class="btn-primary" id="login-btn" onclick="login()">Access Grades</button>
       <p id="error-msg" class="error"></p>
     </div>
 
-    <!-- Learner Grade Dashboard View -->
     <div id="dashboard-view" style="display: none;">
       <div class="dashboard-grid">
-
         <div class="card profile-card">
           <div class="avatar-icon">👤</div>
           <h3>Welcome,</h3>
@@ -288,7 +223,6 @@
         </div>
 
         <div class="bottom-row">
-
           <div class="card avg-card">
             <h4>Final General Average (School Year)</h4>
             <div class="avg-score" id="final-general-average">-</div>
@@ -296,61 +230,53 @@
           </div>
 
           <div class="card actions-card">
-            <button type="button" class="btn-primary" id="sync-btn" onclick="syncGrades()">🔄 Sync Data</button>
-            <button type="button" class="btn-outline" onclick="window.print()">🖨️ Print Report Card</button>
-            <button type="button" class="btn-outline" onclick="logout()">🚪 Log Out</button>
+            <button class="btn-primary" id="sync-btn" onclick="syncGrades()">🔄 Sync Data</button>
+            <button class="btn-outline" onclick="window.print()">🖨️ Print Report Card</button>
+            <button class="btn-outline" onclick="logout()">🚪 Log Out</button>
+            <div class="sync-status" id="sync-status"></div>
             <div class="sync-timestamp" id="sync-time">Last synced: Just now</div>
-            <div id="sync-status-banner" class="status-banner" role="status" aria-live="polite"></div>
           </div>
-
         </div>
 
+        <!-- SF9 Report on Attendance Card -->
+        <div class="card table-card" style="grid-column: 1 / -1;">
+          <h4 style="color: var(--primary-navy); font-size: 13px; text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 10px; text-align: center;">
+            SF9 Report on Attendance
+          </h4>
+          <table>
+            <thead>
+              <tr>
+                <th>Month / Record</th>
+                <th>M1</th>
+                <th>M2</th>
+                <th>M3</th>
+                <th>M4</th>
+                <th>Total</th>
+              </tr>
+            </thead>
+            <tbody id="attendance-body">
+              <tr>
+                <td colspan="6" style="color: var(--text-muted); font-style: italic; padding: 12px;">
+                  No attendance record synced yet.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
       </div>
     </div>
   </div>
 
   <script>
-    // Deployed Google Apps Script Web App URL
     const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxZfe8_HcxJi5AHVProoE3ZWliMgcGLbImurMAlCJ7Ci7eM3BlDvPoi2OX_s55SKMdVmg/exec";
-
     let activeUser = "";
     let activePass = "";
 
-    /**
-     * Escapes text before inserting into HTML strings to prevent XSS.
-     */
-    function escapeHtml(str) {
-      return String(str)
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-    }
-
-    /**
-     * Displays a non-blocking status banner inside the actions card.
-     */
-    function showSyncBanner(message, type) {
-      const banner = document.getElementById("sync-status-banner");
-      if (!message) {
-        banner.style.display = "none";
-        banner.textContent = "";
-        banner.className = "status-banner";
-        return;
-      }
-      banner.textContent = message;
-      banner.className = "status-banner " + (type || "info");
-      banner.style.display = "block";
-    }
-
-    /**
-     * Authenticates the learner against the Google Apps Script backend.
-     */
     function login() {
-      const u = document.getElementById("username").value.trim();
-      const p = document.getElementById("password").value.trim();
-      const errorEl = document.getElementById("error-msg");
-      const loginBtn = document.getElementById("login-btn");
+      const u = document.getElementById('username').value.trim();
+      const p = document.getElementById('password').value.trim();
+      const errorEl = document.getElementById('error-msg');
+      const loginBtn = document.getElementById('login-btn');
 
       if (!u || !p) {
         errorEl.innerText = "Please enter both username and password.";
@@ -367,12 +293,11 @@
       })
       .then(res => res.json())
       .then(data => {
-        if (data.success && data.student) {
+        if (data.success) {
           errorEl.innerText = "";
           activeUser = u;
           activePass = p;
           showDashboard(data.student);
-          showSyncBanner("Grades loaded from server.", "info");
         } else {
           errorEl.innerText = data.message || "Invalid credentials.";
         }
@@ -385,16 +310,14 @@
       });
     }
 
-    /**
-     * Refreshes the authenticated learner's grades from Google Sheets.
-     */
     function syncGrades() {
       if (!activeUser || !activePass) return;
 
-      const syncBtn = document.getElementById("sync-btn");
+      const syncBtn = document.getElementById('sync-btn');
+      const statusEl = document.getElementById('sync-status');
       syncBtn.disabled = true;
       syncBtn.innerText = "🔄 Syncing...";
-      showSyncBanner("Syncing latest grades...", "info");
+      statusEl.innerText = "";
 
       fetch(SCRIPT_URL, {
         method: "POST",
@@ -403,15 +326,14 @@
       })
       .then(res => res.json())
       .then(data => {
-        if (data.success && data.student) {
+        if (data.success) {
           showDashboard(data.student);
-          showSyncBanner("Grades are up to date.", "info");
         } else {
-          showSyncBanner("Sync failed: " + (data.message || "Session expired."), "error");
+          statusEl.innerText = "Sync failed: " + (data.message || "Session expired.");
         }
       })
       .catch(() => {
-        showSyncBanner("Connection error while syncing.", "error");
+        statusEl.innerText = "Connection error while syncing.";
       })
       .finally(() => {
         syncBtn.disabled = false;
@@ -419,100 +341,86 @@
       });
     }
 
-    /**
-     * Renders learner profile details, subject grades, term averages, and general average.
-     */
     function showDashboard(student) {
-      document.getElementById("login-view").style.display = "none";
-      document.getElementById("dashboard-view").style.display = "block";
+      document.getElementById('login-view').style.display = 'none';
+      document.getElementById('dashboard-view').style.display = 'block';
+      document.getElementById('student-name').innerText = student.name || '-';
+      document.getElementById('student-id').innerText = student.studentId || '-';
+      document.getElementById('student-grade').innerText = student.gradeLevel || '-';
 
-      document.getElementById("student-name").innerText = student.name || "-";
-      document.getElementById("student-id").innerText = student.studentId || "-";
-      document.getElementById("student-grade").innerText = student.gradeLevel || "-";
+      const tbody = document.getElementById('grades-body');
+      tbody.innerHTML = '';
 
-      const tbody = document.getElementById("grades-body");
-      tbody.innerHTML = "";
-
-      const reportList = Array.isArray(student.subjectReport) ? student.subjectReport : [];
-      reportList.forEach(item => {
-        let badgeHtml = "-";
-        if (item.status === "PASSED") {
-          badgeHtml = `<span class="badge badge-pass">PASSED</span>`;
-        } else if (item.status === "FAILED") {
-          badgeHtml = `<span class="badge badge-fail">FAILED</span>`;
-        }
+      student.subjectReport.forEach(item => {
+        let badgeHtml = '-';
+        if (item.status === 'PASSED') badgeHtml = `<span class="badge badge-pass">PASSED</span>`;
+        else if (item.status === 'FAILED') badgeHtml = `<span class="badge badge-fail">FAILED</span>`;
 
         tbody.innerHTML += `
           <tr>
-            <td>${escapeHtml(item.subject ?? "-")}</td>
-            <td>${escapeHtml(String(item.term1 ?? "-"))}</td>
-            <td>${escapeHtml(String(item.term2 ?? "-"))}</td>
-            <td>${escapeHtml(String(item.term3 ?? "-"))}</td>
-            <td><strong>${escapeHtml(String(item.subjectFinalGrade ?? "-"))}</strong></td>
+            <td>${item.subject}</td>
+            <td>${item.term1}</td>
+            <td>${item.term2}</td>
+            <td>${item.term3}</td>
+            <td><strong>${item.subjectFinalGrade}</strong></td>
             <td>${badgeHtml}</td>
           </tr>
         `;
       });
 
-      const termAverages = student.termAverages || {};
-      document.getElementById("t1-avg").innerText = termAverages.term1 || "-";
-      document.getElementById("t2-avg").innerText = termAverages.term2 || "-";
-      document.getElementById("t3-avg").innerText = termAverages.term3 || "-";
+      document.getElementById('t1-avg').innerText = student.termAverages.term1 || '-';
+      document.getElementById('t2-avg').innerText = student.termAverages.term2 || '-';
+      document.getElementById('t3-avg').innerText = student.termAverages.term3 || '-';
+      document.getElementById('final-gen-avg-cell').innerText = student.finalGeneralAverage || '-';
 
-      document.getElementById("final-gen-avg-cell").innerText = student.finalGeneralAverage || "-";
+      const statusCell = document.getElementById('final-gen-status-cell');
+      if (student.overallStatus === "PASSED") statusCell.innerHTML = `<span class="badge badge-pass">PASSED</span>`;
+      else if (student.overallStatus === "FAILED") statusCell.innerHTML = `<span class="badge badge-fail">FAILED</span>`;
+      else statusCell.innerText = '-';
 
-      const statusCell = document.getElementById("final-gen-status-cell");
-      if (student.overallStatus === "PASSED") {
-        statusCell.innerHTML = `<span class="badge badge-pass">PASSED</span>`;
-      } else if (student.overallStatus === "FAILED") {
-        statusCell.innerHTML = `<span class="badge badge-fail">FAILED</span>`;
+      document.getElementById('final-general-average').innerText = student.finalGeneralAverage || '-';
+      const statusPillEl = document.getElementById('overall-status-pill');
+      if (student.overallStatus === "PASSED") statusPillEl.innerHTML = `<span class="badge badge-pass" style="font-size:12px; padding:5px 14px;">STATUS: PASSED</span>`;
+      else if (student.overallStatus === "FAILED") statusPillEl.innerHTML = `<span class="badge badge-fail" style="font-size:12px; padding:5px 14px;">STATUS: FAILED</span>`;
+      else statusPillEl.innerHTML = ``;
+
+      const attBody = document.getElementById('attendance-body');
+      if (Array.isArray(student.attendance) && student.attendance.length > 0) {
+        const vals = student.attendance.slice(1, 6);
+        while (vals.length < 5) vals.push('-');
+        attBody.innerHTML = `
+          <tr>
+            <td>${student.attendance[0] || 'Attendance'}</td>
+            <td>${vals[0] || '-'}</td>
+            <td>${vals[1] || '-'}</td>
+            <td>${vals[2] || '-'}</td>
+            <td>${vals[3] || '-'}</td>
+            <td><strong>${vals[4] || '-'}</strong></td>
+          </tr>
+        `;
       } else {
-        statusCell.innerText = "-";
-      }
-
-      document.getElementById("final-general-average").innerText = student.finalGeneralAverage || "-";
-
-      const statusPillEl = document.getElementById("overall-status-pill");
-      if (student.overallStatus === "PASSED") {
-        statusPillEl.innerHTML = `<span class="badge badge-pass" style="font-size:12px; padding:5px 14px;">STATUS: PASSED</span>`;
-      } else if (student.overallStatus === "FAILED") {
-        statusPillEl.innerHTML = `<span class="badge badge-fail" style="font-size:12px; padding:5px 14px;">STATUS: FAILED</span>`;
-      } else {
-        statusPillEl.innerHTML = "";
+        attBody.innerHTML = `
+          <tr>
+            <td colspan="6" style="color: var(--text-muted); font-style: italic; padding: 12px;">
+              No attendance record synced yet.
+            </td>
+          </tr>
+        `;
       }
 
       const now = new Date();
-      document.getElementById("sync-time").innerText =
-        "Last synced: " + now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+      document.getElementById('sync-time').innerText = "Last synced: " + now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
     }
 
-    /**
-     * Clears session credentials and returns to the login screen.
-     */
     function logout() {
       activeUser = "";
       activePass = "";
-      document.getElementById("username").value = "";
-      document.getElementById("password").value = "";
-      document.getElementById("error-msg").innerText = "";
-      showSyncBanner("", "");
-      document.getElementById("dashboard-view").style.display = "none";
-      document.getElementById("login-view").style.display = "block";
+      document.getElementById('username').value = '';
+      document.getElementById('password').value = '';
+      document.getElementById('sync-status').innerText = '';
+      document.getElementById('dashboard-view').style.display = 'none';
+      document.getElementById('login-view').style.display = 'block';
     }
-
-    // Allow Enter key submission on login inputs
-    document.addEventListener("DOMContentLoaded", () => {
-      ["username", "password"].forEach((id) => {
-        const el = document.getElementById(id);
-        if (el) {
-          el.addEventListener("keydown", (e) => {
-            if (e.key === "Enter") {
-              login();
-            }
-          });
-        }
-      });
-    });
   </script>
 </body>
 </html>
