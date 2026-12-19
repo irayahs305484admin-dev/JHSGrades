@@ -244,7 +244,7 @@
             SF9 Report on Attendance
           </h4>
           <div style="overflow-x: auto;">
-            <table id="attendance-table" style="table-layout: auto; min-width: 520px;">
+            <table id="attendance-table" style="table-layout: fixed; width: 100%; min-width: 560px;">
               <thead id="attendance-head">
                 <tr>
                   <th>Month</th>
@@ -388,11 +388,19 @@
       const monthlyValues = Array.isArray(student.attendance) ? student.attendance : [];
 
       if (months.length > 0 && monthlyValues.length > 0) {
+        const colWidth = (100 / (months.length + 1)).toFixed(2) + '%';
+        const totalPresent = months.reduce((sum, _, i) => {
+          const v = Number(monthlyValues[i]);
+          return sum + (!isNaN(v) ? v : 0);
+        }, 0);
+
         attHead.innerHTML = `<tr>` +
-          months.map(m => `<th style="text-align:center;">${m || '-'}</th>`).join('') +
+          months.map(m => `<th style="width:${colWidth}; text-align:center; padding:10px 2px;">${m || '-'}</th>`).join('') +
+          `<th style="width:${colWidth}; text-align:center; padding:10px 2px; background-color:var(--primary-navy);">Total</th>` +
           `</tr>`;
         attBody.innerHTML = `<tr>` +
-          months.map((_, i) => `<td style="text-align:center;"><strong>${monthlyValues[i] !== undefined && monthlyValues[i] !== '' ? monthlyValues[i] : '-'}</strong></td>`).join('') +
+          months.map((_, i) => `<td style="width:${colWidth}; text-align:center; padding:9px 2px;"><strong>${monthlyValues[i] !== undefined && monthlyValues[i] !== '' ? monthlyValues[i] : '-'}</strong></td>`).join('') +
+          `<td style="width:${colWidth}; text-align:center; padding:9px 2px; background-color:#f7fafc; color:var(--primary-navy);"><strong>${totalPresent}</strong></td>` +
           `</tr>`;
       } else {
         attHead.innerHTML = `<tr><th>Month</th><th>Days Present</th></tr>`;
