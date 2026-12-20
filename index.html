@@ -270,6 +270,31 @@
             </table>
           </div>
         </div>
+
+        <div class="bottom-row">
+          <div class="card avg-card">
+            <h4>Final General Average</h4>
+            <div class="avg-score" id="final-general-average">-</div>
+            <div id="overall-status-pill"></div>
+          </div>
+
+          <div class="card actions-card">
+            <button class="btn-outline" onclick="refreshGrades()">🔄 Refresh Grades</button>
+            <button class="btn-outline" onclick="logout()" style="border-color: var(--fail-red); color: var(--fail-red);">🚪 Log Out</button>
+            <p class="sync-timestamp" id="sync-time">Last synced: -</p>
+            <p class="sync-status" id="sync-status"></p>
+          </div>
+        </div>
+
+        <div class="card table-card" style="grid-column: span 2;">
+          <h4 style="font-size: 12px; color: var(--primary-navy); text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 8px; text-align: left;">
+            SF9 Report on Attendance
+          </h4>
+          <table id="attendance-table" style="table-layout: fixed; width: 100%;">
+            <thead id="attendance-head"></thead>
+            <tbody id="attendance-body"></tbody>
+          </table>
+        </div>
       </div>
     </div>
   </div>
@@ -278,6 +303,67 @@
     const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxZfe8_HcxJi5AHVProoE3ZWliMgcGLbImurMAlCJ7Ci7eM3BlDvPoi2OX_s55SKMdVmg/exec";
     let activeUser = "";
     let activePass = "";
+
+    function login() {
+      const user = document.getElementById('username').value.trim();
+      const pass = document.getElementById('password').value.trim();
+      const errMsg = document.getElementById('error-msg');
+      const btn = document.getElementById('login-btn');
+
+      if (!user || !pass) {
+        errMsg.innerText = "Please enter both username and password.";
+        return;
+      }
+
+      errMsg.innerText = "Signing in...";
+      btn.disabled = true;
+
+      fetch(SCRIPT_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ action: "login", username: user, password: pass })
+      })
+      .then(res => res.json())
+      .then(data => {
+        if (data.success && data.student) {
+          activeUser = user;
+          activePass = pass;
+          errMsg.innerText = "";
+          showDashboard(data.student);
+        } else {
+          errMsg.innerText = data.message || "Invalid username or password.";
+        }
+      })
+      .catch(() => {
+        errMsg.innerText = "Unable to connect to server. Please try again.";
+      })
+      .finally(() => {
+        btn.disabled = false;
+      });
+    }
+
+    function refreshGrades() {
+      if (!activeUser || !activePass) return;
+      const statusEl = document.getElementById('sync-status');
+      statusEl.innerText = "Refreshing...";
+      fetch(SCRIPT_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ action: "login", username: activeUser, password: activePass })
+      })
+      .then(res => res.json())
+      .then(data => {
+        if (data.success && data.student) {
+          statusEl.innerText = "";
+          showDashboard(data.student);
+        } else {
+          statusEl.innerText = data.message || "Refresh failed.";
+        }
+      })
+      .catch(() => {
+        statusEl.innerText = "Connection error.";
+      });
+    }
 
     function togglePassword() {
       const passInput = document.getElementById('password');
