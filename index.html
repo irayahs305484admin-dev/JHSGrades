@@ -183,6 +183,42 @@
       .badge { font-size: 8px; padding: 2px 4px; }
       .avg-score { font-size: 32px; }
     }
+
+    @page {
+      size: A4 portrait;
+      margin: 10mm;
+    }
+
+    @media print {
+      body {
+        background-color: #ffffff;
+        color: #000000;
+        font-size: 11px;
+      }
+      .app-header {
+        background-color: #ffffff !important;
+        color: #0f3c5c !important;
+        box-shadow: none;
+        border-bottom: 2px solid #0f3c5c;
+        padding: 8px 0;
+      }
+      .school-name { color: #0f3c5c !important; }
+      .school-id { color: #333333 !important; }
+      .portal-badge {
+        color: #0f3c5c !important;
+        border-color: #0f3c5c !important;
+        background: transparent !important;
+      }
+      .container { max-width: 100%; margin: 8px 0; padding: 0; }
+      .dashboard-grid { grid-template-columns: 1fr; gap: 10px; }
+      .bottom-row { grid-column: span 1; grid-template-columns: 1fr; gap: 8px; }
+      .card { box-shadow: none; border: 1px solid #cbd5e1; padding: 10px; break-inside: avoid; }
+      .actions-card, #login-view { display: none !important; }
+      .desktop-label { display: inline !important; }
+      .mobile-label { display: none !important; }
+      th { background-color: #0f3c5c !important; color: #ffffff !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .badge-pass, .badge-fail { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    }
   </style>
 </head>
 <body>
@@ -281,6 +317,7 @@
           </div>
 
           <div class="card actions-card">
+            <button class="btn-outline" onclick="printReport()">🖨️ Print / Save PDF (A4)</button>
             <button class="btn-outline" onclick="refreshGrades()">🔄 Refresh Grades</button>
             <button class="btn-outline" onclick="logout()" style="border-color: var(--fail-red); color: var(--fail-red);">🚪 Log Out</button>
             <p class="sync-timestamp" id="sync-time">Last synced: -</p>
@@ -514,22 +551,41 @@
       const attBody = document.getElementById('attendance-body');
       const months = Array.isArray(student.attendanceMonths) ? student.attendanceMonths : [];
       const monthlyValues = Array.isArray(student.attendance) ? student.attendance : [];
+      const schoolDays = Array.isArray(student.schoolDaysPerMonth) ? student.schoolDaysPerMonth : [];
 
       if (months.length > 0 && monthlyValues.length > 0) {
-        const colWidth = (100 / (months.length + 1)).toFixed(2) + '%';
+        const labelWidth = 18;
+        const colWidth = ((100 - labelWidth) / (months.length + 1)).toFixed(2) + '%';
         const totalPresent = months.reduce((sum, _, i) => {
           const v = Number(monthlyValues[i]);
           return sum + (!isNaN(v) ? v : 0);
         }, 0);
+        const totalSchoolDays = months.reduce((sum, _, i) => {
+          const v = Number(schoolDays[i]);
+          return sum + (!isNaN(v) ? v : 0);
+        }, 0);
 
         attHead.innerHTML = `<tr>` +
+          `<th style="width:${labelWidth}%; text-align:left; padding:10px 6px;">Record</th>` +
           months.map(m => `<th style="width:${colWidth}; text-align:center; padding:10px 2px;">${m || '-'}</th>`).join('') +
           `<th style="width:${colWidth}; text-align:center; padding:10px 2px; background-color:var(--primary-navy);">Total</th>` +
           `</tr>`;
-        attBody.innerHTML = `<tr>` +
+
+        const schoolDaysRow = schoolDays.length > 0
+          ? `<tr>` +
+            `<td style="width:${labelWidth}%; text-align:left; padding:9px 6px; font-weight:600;">No. of School Days</td>` +
+            months.map((_, i) => `<td style="width:${colWidth}; text-align:center; padding:9px 2px;">${schoolDays[i] !== undefined && schoolDays[i] !== '' ? schoolDays[i] : '-'}</td>`).join('') +
+            `<td style="width:${colWidth}; text-align:center; padding:9px 2px; background-color:#f7fafc; color:var(--primary-navy);"><strong>${totalSchoolDays || '-'}</strong></td>` +
+            `</tr>`
+          : ``;
+
+        const presentRow = `<tr>` +
+          `<td style="width:${labelWidth}%; text-align:left; padding:9px 6px; font-weight:600;">Days Present</td>` +
           months.map((_, i) => `<td style="width:${colWidth}; text-align:center; padding:9px 2px;"><strong>${monthlyValues[i] !== undefined && monthlyValues[i] !== '' ? monthlyValues[i] : '-'}</strong></td>`).join('') +
           `<td style="width:${colWidth}; text-align:center; padding:9px 2px; background-color:#f7fafc; color:var(--primary-navy);"><strong>${totalPresent}</strong></td>` +
           `</tr>`;
+
+        attBody.innerHTML = schoolDaysRow + presentRow;
       } else {
         attHead.innerHTML = `<tr><th>Month</th><th>Days Present</th></tr>`;
         attBody.innerHTML = `
@@ -543,6 +599,10 @@
 
       const now = new Date();
       document.getElementById('sync-time').innerText = "Last synced: " + now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    }
+
+    function printReport() {
+      window.print();
     }
 
     function logout() {
