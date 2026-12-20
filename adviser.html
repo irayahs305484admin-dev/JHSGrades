@@ -242,6 +242,10 @@
                     class="px-3 py-2 rounded-lg border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs font-semibold transition cursor-pointer">
               🔄 Refresh
             </button>
+            <button type="button" onclick="downloadRecordsExcel()" id="btn-download-excel"
+                    class="px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-sm transition cursor-pointer">
+              📥 Download Excel
+            </button>
           </div>
         </div>
         <div id="records-table-wrap" class="overflow-x-auto max-h-[420px]">
@@ -305,6 +309,9 @@
     let extractedRows = [];
     let currentWorkbook = null;
     let currentRecordView = "grades";
+    let currentSheetHeaders = [];
+    let currentSheetRows = [];
+    let currentSheetName = "";
     const DEFAULT_HEADERS = [
       "Username", "Password", "Student ID", "Name",
       "T1_Filipino", "T1_English", "T1_Mathematics", "T1_Science", "T1_AP", "T1_EsP", "T1_TLE", "T1_Music & Arts", "T1_PE & Health", "T1_MAPEH", "T1_Final",
@@ -498,11 +505,126 @@
         }
 
         subtitle.textContent = `Showing sheet "${data.sheetName}" (${data.rows.length} record${data.rows.length === 1 ? "" : "s"})`;
+        currentSheetName = data.sheetName || "";
+        currentSheetHeaders = Array.isArray(data.headers) ? data.headers : [];
+        currentSheetRows = Array.isArray(data.rows) ? data.rows : [];
 
         if (!data.headers || !data.headers.length) {
           wrap.innerHTML = `<div class="p-8 text-center text-xs text-slate-400">${data.message || "This sheet is currently empty."}</div>`;
           return;
         }
+
+        const isGradesView = currentRecordView === "grades";
+        const thead = `<thead class="bg-[#0f3c5c] text-white sticky top-0"><tr>` +
+          data.headers.map(h => `<th class="px-3 py-2.5 font-semibold whitespace-nowrap">${h || "-"}</th>`).join("") +
+          (isGradesView ? `<th class="px-3 py-2.5 font-semibold whitespace-nowrap text-center">Action</th>` : "") +
+          `</tr></thead>`;
+
+        const escapeAttr = (val) => String(val ?? "").replace(/"/g, "&quot;");
+
+        const tbody = `<tbody class="divide-y divide-slate-100">` +
+          (data.rows.length
+            ? data.rows.map((r, rowIdx) => {
+                const sheetRowNum = rowIdx + 2;
+                return `<tr class="hover:bg-slate-50">` +
+                  data.headers.map((_, i) => {
+                    const cellText = r[i] !== undefined && r[i] !== "" ? r[i] : "";
+                    if (isGradesView && i === 0) {
+                      return `<td class="px-2 py-1.5 whitespace-nowrap">
+                        <input type="text" id="edit-user-${sheetRowNum}" value="${escapeAttr(cellText)}"
+                               class="w-32 px-2 py-1 rounded border border-slate-300 text-xs focus:border-[#1a73e8] outline-none">
+                      </td>`;
+                    }
+                    if (isGradesView && i === 1) {
+                      return `<td class="px-2 py-1.5 whitespace-nowrap">
+                        <input type="text" id="edit-pass-${sheetRowNum}" value="${escapeAttr(cellText)}"
+                               class="w-32 px-2 py-1 rounded border border-slate-300 text-xs font-mono focus:border-[#1a73e8] outline-none">
+                      </td>`;
+                    }
+                    return `<td class="px-3 py-2 whitespace-nowrap text-slate-700">${cellText !== "" ? cellText : "-"}</td>`;
+                  }).join("") +
+                  (isGradesView
+                    ? `<td class="px-3 py-1.5 whitespace-nowrap text-center">
+                        <button type="button" onclick="saveLearnerCredentials(${sheetRowNum}, this)"
+                                class="px-2.5 py-1 rounded-lg bg-[#1a73e8] hover:bg-[#1557b0] text-white text-[11px] font-semibold transition cursor-pointer">
+                          Save
+                        </button>
+                      </td>`
+                    : "") +
+                `</tr>`;
+              }).join("")
+            : `<tr><td colspan="${data.headers.length + (isGradesView ? 1 : 0)}" class="px-4 py-6 text-center text-slate-400">No rows recorded yet.</td></tr>`) +
+          `</tbody>`;
+
+        wrap.innerHTML = `<table class="w-full text-left border-collapse text-xs">${thead}${tbody}</table>`;
+      })
+      .catch(() => {
+        wrap.innerHTML = `<div class="p-8 text-center text-xs text-red-600">Connection error while loading Google Sheets records.</div>`;
+      });
+    }
+
+    function saveLearnerCredentials(sheetRowNum, btnEl) {
+      const targetSheet = document.getElementById("target-section").value.trim();
+      const newUsername = document.getElementById("edit-user-" + sheetRowNum).value.trim();
+      const newPassword = document.getElementById("edit-pass-" + sheetRowNum).value.trim();
+
+      if (!newUsername || !newPassword) {
+        showToast("Username and password cannot be empty.", "error");
+        return;
+      }
+
+      btnEl.disabled = true;
+      btnEl.textContent = "Saving...";
+
+      fetch(SCRIPT_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({
+          action: "updateLearnerCredentials",
+          username: activeAdviserUser,
+          password: activeAdviserPass,
+          targetSheet: targetSheet,
+          rowNumber: sheetRowNum,
+          newUsername: newUsername,
+          newPassword: newPassword
+        })
+      })
+      .then(res => res.json())
+      .then(data => {
+        if (data.success) {
+          const rowIdx = sheetRowNum - 2;
+          if (currentSheetRows[rowIdx]) {
+            currentSheetRows[rowIdx][0] = newUsername;
+            currentSheetRows[rowIdx][1] = newPassword;
+          }
+          showToast(data.message || "Credentials updated!", "success");
+        } else {
+          showToast(data.message || "Failed to update credentials.", "error");
+        }
+      })
+      .catch(() => {
+        showToast("Connection error while saving credentials.", "error");
+      })
+      .finally(() => {
+        btnEl.disabled = false;
+        btnEl.textContent = "Save";
+      });
+    }
+
+    function downloadRecordsExcel() {
+      if (!currentSheetHeaders.length) {
+        showToast("No records loaded yet. Load Section Grades or Attendance Sheet first.", "error");
+        return;
+      }
+
+      const sheetData = [currentSheetHeaders, ...currentSheetRows];
+      const ws = XLSX.utils.aoa_to_sheet(sheetData);
+      const wb = XLSX.utils.book_new();
+      const safeName = (currentSheetName || "Section_Records").replace(/[\\/*?:\[\]]/g, "_").slice(0, 31);
+      XLSX.utils.book_append_sheet(wb, ws, safeName);
+      XLSX.writeFile(wb, `${safeName}.xlsx`);
+      showToast(`Downloaded "${safeName}.xlsx"`, "success");
+    }
 
         const thead = `<thead class="bg-[#0f3c5c] text-white sticky top-0"><tr>` +
           data.headers.map(h => `<th class="px-3 py-2.5 font-semibold whitespace-nowrap">${h || "-"}</th>`).join("") +
