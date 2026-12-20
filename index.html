@@ -281,6 +281,27 @@
 
     function togglePassword() {
       const passInput = document.getElementById('password');
+      const toggleBtn = document.getElementById('toggle-password');
+      if (passInput.type === 'password') {
+        passInput.type = 'text';
+        toggleBtn.innerText = '🙈';
+        toggleBtn.setAttribute('aria-label', 'Hide password');
+        toggleBtn.setAttribute('title', 'Hide password');
+      } else {
+        passInput.type = 'password';
+        toggleBtn.innerText = '👁️';
+        toggleBtn.setAttribute('aria-label', 'Show password');
+        toggleBtn.setAttribute('title', 'Show password');
+      }
+    }
+
+    function showDashboard(student) {
+      document.getElementById('login-view').style.display = 'none';
+      document.getElementById('dashboard-view').style.display = 'block';
+      document.getElementById('student-name').innerText = student.name || '-';
+      document.getElementById('student-id').innerText = student.studentId || '-';
+      document.getElementById('student-grade').innerText = student.gradeLevel || '-';
+
       const gHead = document.getElementById('grades-head');
       const tbody = document.getElementById('grades-body');
       const gFoot = document.getElementById('grades-foot');
