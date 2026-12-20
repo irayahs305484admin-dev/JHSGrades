@@ -626,27 +626,6 @@
       showToast(`Downloaded "${safeName}.xlsx"`, "success");
     }
 
-        const thead = `<thead class="bg-[#0f3c5c] text-white sticky top-0"><tr>` +
-          data.headers.map(h => `<th class="px-3 py-2.5 font-semibold whitespace-nowrap">${h || "-"}</th>`).join("") +
-          `</tr></thead>`;
-
-        const tbody = `<tbody class="divide-y divide-slate-100">` +
-          (data.rows.length
-            ? data.rows.map(r =>
-                `<tr class="hover:bg-slate-50">` +
-                data.headers.map((_, i) => `<td class="px-3 py-2 whitespace-nowrap text-slate-700">${r[i] !== undefined && r[i] !== "" ? r[i] : "-"}</td>`).join("") +
-                `</tr>`
-              ).join("")
-            : `<tr><td colspan="${data.headers.length}" class="px-4 py-6 text-center text-slate-400">No rows recorded yet.</td></tr>`) +
-          `</tbody>`;
-
-        wrap.innerHTML = `<table class="w-full text-left border-collapse text-xs">${thead}${tbody}</table>`;
-      })
-      .catch(() => {
-        wrap.innerHTML = `<div class="p-8 text-center text-xs text-red-600">Connection error while loading Google Sheets records.</div>`;
-      });
-    }
-
     function syncTermSummary(sheetName, termNumber) {
       const targetSheet = document.getElementById("target-section").value.trim();
       const resultEl = document.getElementById("sync-result");
