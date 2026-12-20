@@ -302,7 +302,7 @@
   </div>
 
   <script>
-    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxZfe8_HcxJi5AHVProoE3ZWliMgcGLbImurMAlCJ7Ci7eM3BlDvPoi2OX_s55SKMdVmg/exec";
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxiLEJsJHIMMjSzDD3JHBmkAxJpxaRdiF3wAD6iAxBrtkjk11pxgYCUQcRQua4FyctK/exec";
 
     let activeAdviserUser = "";
     let activeAdviserPass = "";
@@ -318,6 +318,21 @@
       "T2_Filipino", "T2_English", "T2_Mathematics", "T2_Science", "T2_AP", "T2_EsP", "T2_TLE", "T2_Music & Arts", "T2_PE & Health", "T2_MAPEH", "T2_Final",
       "T3_Filipino", "T3_English", "T3_Mathematics", "T3_Science", "T3_AP", "T3_EsP", "T3_TLE", "T3_Music & Arts", "T3_PE & Health", "T3_MAPEH", "T3_Final"
     ];
+
+    const G11_HEADERS = [
+      "Username", "Password", "Student ID", "Name",
+      "T1_Effective Communication / Mabisang Komunikasyon", "T1_Effective Communication", "T1_Mabisang Komunikasyon", "T1_General Mathematics", "T1_General Science", "T1_Life and Career Skills", "T1_Pag-Aaral ng Kasaysayan at Lipunang Pilipino", "T1_Academic Elective 1", "T1_Academic Elective 2", "T1_Academic Elective 3", "T1_Final",
+      "T2_Effective Communication / Mabisang Komunikasyon", "T2_Effective Communication", "T2_Mabisang Komunikasyon", "T2_General Mathematics", "T2_General Science", "T2_Life and Career Skills", "T2_Pag-Aaral ng Kasaysayan at Lipunang Pilipino", "T2_Academic Elective 1", "T2_Academic Elective 2", "T2_Academic Elective 3", "T2_Final",
+      "T3_Effective Communication / Mabisang Komunikasyon", "T3_Effective Communication", "T3_Mabisang Komunikasyon", "T3_General Mathematics", "T3_General Science", "T3_Life and Career Skills", "T3_Pag-Aaral ng Kasaysayan at Lipunang Pilipino", "T3_Academic Elective 1", "T3_Academic Elective 2", "T3_Academic Elective 3", "T3_Final"
+    ];
+
+    function isGrade11Section(sectionName) {
+      return /\b(grade\s*11|g\s*11|11)\b/i.test(String(sectionName || ""));
+    }
+
+    function getHeadersForSection(sectionName) {
+      return isGrade11Section(sectionName) ? G11_HEADERS : DEFAULT_HEADERS;
+    }
 
     function showToast(msg, type = "info") {
       const toast = document.getElementById("toast");
@@ -375,7 +390,7 @@
           section: section,
           username: username,
           password: password,
-          headers: DEFAULT_HEADERS
+          headers: getHeadersForSection(section)
         })
       })
       .then(res => res.json())
