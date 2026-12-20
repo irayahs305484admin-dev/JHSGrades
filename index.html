@@ -223,8 +223,8 @@
         </div>
 
         <div class="card table-card">
-          <table>
-            <thead>
+          <table id="grades-table">
+            <thead id="grades-head">
               <tr>
                 <th>Subject</th>
                 <th><span class="desktop-label">Term 1</span><span class="mobile-label">T1</span></th>
@@ -235,7 +235,7 @@
               </tr>
             </thead>
             <tbody id="grades-body"></tbody>
-            <tfoot>
+            <tfoot id="grades-foot">
               <tr class="highlight-row">
                 <td>Term Average</td>
                 <td id="t1-avg">-</td>
@@ -246,43 +246,26 @@
               </tr>
             </tfoot>
           </table>
-        </div>
 
-        <div class="bottom-row">
-          <div class="card avg-card">
-            <h4>Final General Average (School Year)</h4>
-            <div class="avg-score" id="final-general-average">-</div>
-            <div id="overall-status-pill"></div>
-          </div>
-
-          <div class="card actions-card">
-            <button class="btn-primary" id="sync-btn" onclick="syncGrades()">🔄 Sync Data</button>
-            <button class="btn-outline" onclick="window.print()">🖨️ Print Report Card</button>
-            <button class="btn-outline" onclick="logout()">🚪 Log Out</button>
-            <div class="sync-status" id="sync-status"></div>
-            <div class="sync-timestamp" id="sync-time">Last synced: Just now</div>
-          </div>
-        </div>
-
-        <!-- SF9 Report on Attendance Card -->
-        <div class="card table-card" style="grid-column: 1 / -1;">
-          <h4 style="color: var(--primary-navy); font-size: 13px; text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 10px; text-align: center;">
-            SF9 Report on Attendance
-          </h4>
-          <div style="overflow-x: auto;">
-            <table id="attendance-table" style="table-layout: fixed; width: 100%; min-width: 560px;">
-              <thead id="attendance-head">
+          <!-- Grade 11 Performance Descriptors -->
+          <div id="g11-descriptors" style="display: none; margin-top: 14px; border-top: 1px solid #edf2f7; padding-top: 12px;">
+            <h4 style="font-size: 12px; color: var(--primary-navy); text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 6px; text-align: left;">
+              Performance Descriptors
+            </h4>
+            <table style="table-layout: fixed; width: 100%; font-size: 11px;">
+              <thead>
                 <tr>
-                  <th>Month</th>
-                  <th>Days Present</th>
+                  <th style="width: 34%; text-align: center;">Grading Scale</th>
+                  <th style="width: 33%; text-align: center;">Descriptors</th>
+                  <th style="width: 33%; text-align: center;">Remarks</th>
                 </tr>
               </thead>
-              <tbody id="attendance-body">
-                <tr>
-                  <td colspan="2" style="color: var(--text-muted); font-style: italic; padding: 12px;">
-                    No attendance record synced yet.
-                  </td>
-                </tr>
+              <tbody>
+                <tr><td>90-100</td><td>Advancing</td><td><span class="badge badge-pass">Passed</span></td></tr>
+                <tr><td>80-89</td><td>Benchmarking</td><td><span class="badge badge-pass">Passed</span></td></tr>
+                <tr><td>75-79</td><td>Connecting</td><td><span class="badge badge-pass">Passed</span></td></tr>
+                <tr><td>65-74</td><td>Developing</td><td><span class="badge badge-fail">Failed</span></td></tr>
+                <tr><td>0-64</td><td>Emerging</td><td><span class="badge badge-fail">Failed</span></td></tr>
               </tbody>
             </table>
           </div>
@@ -298,114 +281,114 @@
 
     function togglePassword() {
       const passInput = document.getElementById('password');
-      const toggleBtn = document.getElementById('toggle-password');
-      const isHidden = passInput.type === 'password';
-      passInput.type = isHidden ? 'text' : 'password';
-      toggleBtn.innerText = isHidden ? '🙈' : '👁️';
-      toggleBtn.setAttribute('aria-label', isHidden ? 'Hide password' : 'Show password');
-      toggleBtn.setAttribute('title', isHidden ? 'Hide password' : 'Show password');
-    }
-
-    function login() {
-      const u = document.getElementById('username').value.trim();
-      const p = document.getElementById('password').value.trim();
-      const errorEl = document.getElementById('error-msg');
-      const loginBtn = document.getElementById('login-btn');
-
-      if (!u || !p) {
-        errorEl.innerText = "Please enter both username and password.";
-        return;
-      }
-
-      errorEl.innerText = "Authenticating...";
-      loginBtn.disabled = true;
-
-      fetch(SCRIPT_URL, {
-        method: "POST",
-        headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify({ action: "login", username: u, password: p })
-      })
-      .then(res => res.json())
-      .then(data => {
-        if (data.success) {
-          errorEl.innerText = "";
-          activeUser = u;
-          activePass = p;
-          showDashboard(data.student);
-        } else {
-          errorEl.innerText = data.message || "Invalid credentials.";
-        }
-      })
-      .catch(() => {
-        errorEl.innerText = "Error connecting to server. Please try again.";
-      })
-      .finally(() => {
-        loginBtn.disabled = false;
-      });
-    }
-
-    function syncGrades() {
-      if (!activeUser || !activePass) return;
-
-      const syncBtn = document.getElementById('sync-btn');
-      const statusEl = document.getElementById('sync-status');
-      syncBtn.disabled = true;
-      syncBtn.innerText = "🔄 Syncing...";
-      statusEl.innerText = "";
-
-      fetch(SCRIPT_URL, {
-        method: "POST",
-        headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify({ action: "login", username: activeUser, password: activePass })
-      })
-      .then(res => res.json())
-      .then(data => {
-        if (data.success) {
-          showDashboard(data.student);
-        } else {
-          statusEl.innerText = "Sync failed: " + (data.message || "Session expired.");
-        }
-      })
-      .catch(() => {
-        statusEl.innerText = "Connection error while syncing.";
-      })
-      .finally(() => {
-        syncBtn.disabled = false;
-        syncBtn.innerText = "🔄 Sync Data";
-      });
-    }
-
-    function showDashboard(student) {
-      document.getElementById('login-view').style.display = 'none';
-      document.getElementById('dashboard-view').style.display = 'block';
-      document.getElementById('student-name').innerText = student.name || '-';
-      document.getElementById('student-id').innerText = student.studentId || '-';
-      document.getElementById('student-grade').innerText = student.gradeLevel || '-';
-
+      const gHead = document.getElementById('grades-head');
       const tbody = document.getElementById('grades-body');
+      const gFoot = document.getElementById('grades-foot');
+      const g11Desc = document.getElementById('g11-descriptors');
       tbody.innerHTML = '';
 
-      student.subjectReport.forEach(item => {
-        let badgeHtml = '-';
-        if (item.status === 'PASSED') badgeHtml = `<span class="badge badge-pass">PASSED</span>`;
-        else if (item.status === 'FAILED') badgeHtml = `<span class="badge badge-fail">FAILED</span>`;
+      const isG11 = !!student.isGrade11 || /\b(grade\s*11|g\s*11|11)\b/i.test(String(student.gradeLevel || ''));
+      g11Desc.style.display = isG11 ? 'block' : 'none';
 
-        tbody.innerHTML += `
+      if (isG11) {
+        gHead.innerHTML = `
           <tr>
-            <td>${item.subject}</td>
-            <td>${item.term1}</td>
-            <td>${item.term2}</td>
-            <td>${item.term3}</td>
-            <td><strong>${item.subjectFinalGrade}</strong></td>
-            <td>${badgeHtml}</td>
+            <th rowspan="2" style="width: 38%; text-align: left; padding-left: 6px;">Learning Areas</th>
+            <th colspan="3" style="width: 24%;">TERM</th>
+            <th rowspan="2" style="width: 10%;">Units</th>
+            <th rowspan="2" style="width: 14%;">Final Grade</th>
+            <th rowspan="2" style="width: 14%;">Remarks</th>
+          </tr>
+          <tr>
+            <th style="width: 8%;">T1</th>
+            <th style="width: 8%;">T2</th>
+            <th style="width: 8%;">T3</th>
           </tr>
         `;
-      });
 
-      document.getElementById('t1-avg').innerText = student.termAverages.term1 || '-';
-      document.getElementById('t2-avg').innerText = student.termAverages.term2 || '-';
-      document.getElementById('t3-avg').innerText = student.termAverages.term3 || '-';
-      document.getElementById('final-gen-avg-cell').innerText = student.finalGeneralAverage || '-';
+        const unitsMap = ["6", "", "", "6", "6", "6", "6", "3", "3", "3"];
+        const shadeStyle = 'background-color: #9ca3af; color: transparent;';
+        const badgeFor = (st) => {
+          const up = String(st || '').toUpperCase();
+          if (up === 'PASSED') return `<span class="badge badge-pass">Passed</span>`;
+          if (up === 'FAILED') return `<span class="badge badge-fail">Failed</span>`;
+          return st || '';
+        };
+
+        tbody.innerHTML += `<tr class="highlight-row"><td colspan="7" style="text-align:left; font-style:italic; padding-left:6px;">Core Subjects</td></tr>`;
+        student.subjectReport.forEach((item, idx) => {
+          if (idx === 7) {
+            tbody.innerHTML += `<tr class="highlight-row"><td colspan="7" style="text-align:left; font-style:italic; padding-left:6px;">Elective Subjects</td></tr>`;
+          }
+          const isSubRow = (idx === 1 || idx === 2);
+          const nameStyle = isSubRow ? 'padding-left: 18px; font-style: italic; font-weight: 500;' : '';
+          const t1Td = (idx === 8 || idx === 9) ? `<td style="${shadeStyle}"></td>` : `<td>${item.term1}</td>`;
+          const t2Td = (idx === 7 || idx === 9) ? `<td style="${shadeStyle}"></td>` : `<td>${item.term2}</td>`;
+          const t3Td = (idx === 7 || idx === 8) ? `<td style="${shadeStyle}"></td>` : `<td>${item.term3}</td>`;
+          const finalTd = isSubRow ? `<td></td>` : `<td><strong>${item.subjectFinalGrade}</strong></td>`;
+          const statusTd = isSubRow ? `<td></td>` : `<td>${badgeFor(item.status)}</td>`;
+
+          tbody.innerHTML += `
+            <tr>
+              <td style="text-align:left; ${nameStyle}">${item.subject}</td>
+              ${t1Td}
+              ${t2Td}
+              ${t3Td}
+              <td><strong>${unitsMap[idx] || ''}</strong></td>
+              ${finalTd}
+              ${statusTd}
+            </tr>
+          `;
+        });
+
+        gFoot.innerHTML = `
+          <tr class="highlight-row">
+            <td style="text-align:right; font-style:italic; padding-right:8px;" colspan="4">General Average</td>
+            <td><strong>39</strong></td>
+            <td id="final-gen-avg-cell">${student.finalGeneralAverage || '-'}</td>
+            <td id="final-gen-status-cell">-</td>
+          </tr>
+        `;
+      } else {
+        gHead.innerHTML = `
+          <tr>
+            <th>Subject</th>
+            <th><span class="desktop-label">Term 1</span><span class="mobile-label">T1</span></th>
+            <th><span class="desktop-label">Term 2</span><span class="mobile-label">T2</span></th>
+            <th><span class="desktop-label">Term 3</span><span class="mobile-label">T3</span></th>
+            <th><span class="desktop-label">Final Grade</span><span class="mobile-label">Final</span></th>
+            <th><span class="desktop-label">Remarks</span><span class="mobile-label">Status</span></th>
+          </tr>
+        `;
+
+        student.subjectReport.forEach(item => {
+          let badgeHtml = '-';
+          if (item.status === 'PASSED') badgeHtml = `<span class="badge badge-pass">PASSED</span>`;
+          else if (item.status === 'FAILED') badgeHtml = `<span class="badge badge-fail">FAILED</span>`;
+
+          tbody.innerHTML += `
+            <tr>
+              <td>${item.subject}</td>
+              <td>${item.term1}</td>
+              <td>${item.term2}</td>
+              <td>${item.term3}</td>
+              <td><strong>${item.subjectFinalGrade}</strong></td>
+              <td>${badgeHtml}</td>
+            </tr>
+          `;
+        });
+
+        gFoot.innerHTML = `
+          <tr class="highlight-row">
+            <td>Term Average</td>
+            <td id="t1-avg">${student.termAverages.term1 || '-'}</td>
+            <td id="t2-avg">${student.termAverages.term2 || '-'}</td>
+            <td id="t3-avg">${student.termAverages.term3 || '-'}</td>
+            <td id="final-gen-avg-cell">${student.finalGeneralAverage || '-'}</td>
+            <td id="final-gen-status-cell">-</td>
+          </tr>
+        `;
+      }
 
       const statusCell = document.getElementById('final-gen-status-cell');
       if (student.overallStatus === "PASSED") statusCell.innerHTML = `<span class="badge badge-pass">PASSED</span>`;
